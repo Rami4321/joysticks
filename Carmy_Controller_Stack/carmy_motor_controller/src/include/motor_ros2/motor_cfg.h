@@ -338,8 +338,12 @@ public:
 
   float Byte_to_float(uint8_t *bytedata) {
     uint32_t data =
-        bytedata[7] << 24 | bytedata[6] << 16 | bytedata[5] << 8 | bytedata[4];
-    float data_float = *(float *)(&data);
+        (static_cast<uint32_t>(bytedata[7]) << 24) |
+        (static_cast<uint32_t>(bytedata[6]) << 16) |
+        (static_cast<uint32_t>(bytedata[5]) << 8) |
+        static_cast<uint32_t>(bytedata[4]);
+    float data_float;
+    std::memcpy(&data_float, &data, sizeof(data_float));
     return data_float;
   }
 

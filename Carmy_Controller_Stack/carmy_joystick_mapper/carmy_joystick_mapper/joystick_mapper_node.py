@@ -2,7 +2,7 @@
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Joy
-from carmy_motor_controller.msg import ArmTarget
+from carmy_msgs.msg import ArmTarget
 
 
 class DualJoystickMapper(Node):

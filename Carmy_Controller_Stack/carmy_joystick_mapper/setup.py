@@ -15,7 +15,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='root',
-    maintainer_email='root@todo.todo',
+    maintainer_email='u3284439@uni.canberra.edu.au',
     description='Maps raw joystick input into arm-level goal commands for the arm controller.',
     license='TODO: License declaration',
     extras_require={
@@ -25,7 +25,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'joystick_mapper_node = joystick_mapper_node.joystick_mapper_node:main'
+            'joystick_mapper_node = carmy_joystick_mapper.joystick_mapper_node:main'
         ],
     },
 )

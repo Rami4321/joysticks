@@ -1,6 +1,6 @@
 from setuptools import find_packages, setup
 
-package_name = 'arm_controller'
+package_name = 'carmy_arm_controller'
 
 setup(
     name=package_name,
@@ -14,13 +14,13 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='root',
-    maintainer_email='root@todo.todo',
+    maintainer_email='u3284439@uni.canberra.edu.au',
     description='Arm control layer for translating arm targets into motor commands',
     license='TODO: License declaration',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'arm_controller_node = arm_controller.arm_controller_node:main',
+            'arm_controller_node = carmy_arm_controller.arm_controller_node:main',
         ],
     },
 )

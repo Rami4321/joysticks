@@ -65,7 +65,10 @@ ament_target_dependencies(rs_motor_ros2_node
   sensor_msgs
 )
 
-rosidl_target_interfaces(rs_motor_ros2_node ${PROJECT_NAME} "rosidl_typesupport_cpp")
+rosidl_get_typesupport_target(cpp_typesupport_target ${PROJECT_NAME} "rosidl_typesupport_cpp")
+if(cpp_typesupport_target)
+  target_link_libraries(rs_motor_ros2_node "${cpp_typesupport_target}")
+endif()
 
 target_link_libraries(rs_motor_ros2_node
   ${PROJECT_NAME}_lib

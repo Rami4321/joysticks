@@ -2,9 +2,9 @@
 
 import rclpy
 from rclpy.node import Node
-from carmy_motor_controller.msg import ArmTarget
-from carmy_motor_controller.msg import MotorMotionControl
-from carmy_motor_controller.msg import MotorFeedback
+from carmy_msgs.msg import ArmTarget
+from carmy_msgs.msg import MotorMotionControl
+from carmy_msgs.msg import MotorFeedback
 import math
 
 # Constants
@@ -15,7 +15,6 @@ STAGE_1_X_MOTOR_ID = 1
 STAGE_1_Y_MOTOR_ID = 2
 STAGE_2_X_MOTOR_ID = 3
 STAGE_2_Y_MOTOR_ID = 4
-
 
 ID_TO_MOTOR_NAME = {
     STAGE_1_X_MOTOR_ID: "stage_1_x",
@@ -39,7 +38,7 @@ class ArmControllerNode(Node):
         self.timer = self.create_timer(0.0125, self.publish_motor_commands)
 
         self.joystick_target = None  # Store the latest ArmTarget message
-        self.pose = {name: [0.0, 0.0, 0.0, 0.0] for name in ID_TO_MOTOR_NAME.values()}  # Store the latest motor feedback
+        self.pose = {name: [0, 0.0, 0.0, 0.0, 0.0] for name in ID_TO_MOTOR_NAME.values()}  # Store the latest motor feedback
         
         self.next_motor = 1  # Initialize the next motor to be controlled
 
@@ -62,7 +61,7 @@ class ArmControllerNode(Node):
             self.get_logger().warning(f"Unknown motor_id={msg.motor_id} in feedback. Ignoring.")
             return
 
-        self.pose[motor_name] = [msg.position, msg.velocity, msg.torque, msg.temperature]
+        self.pose[motor_name] = [msg.connected, msg.position, msg.velocity, msg.torque, msg.temperature]
 
         # Latch homing offset once per motor from the first feedback sample.
         if self.homing_offsets[motor_name] is None:
@@ -77,29 +76,38 @@ class ArmControllerNode(Node):
         if not target.enabled:
             self.get_logger().info("ArmTarget is not enabled. Skipping motor command publication.")
             return  # Arm target is not enabled
+        
         # Position, velocity, kp, kd, and torque 
         velocity = 0.0
         kp = 10.0
         kd = 1.0
         torque = 0.0
-        if any(offset is None for offset in self.homing_offsets.values()):
-            self.get_logger().info("Homing offsets not set yet. Skipping motor command publication.")
-            return  # Homing offsets not set yet
+        
+        for (motor_name, offset) in self.homing_offsets.items():
+            if offset is None and self.pose[motor_name][0] is not 0:
+                self.get_logger().info(f"Homing offset for {motor_name} not set yet. Skipping motor command publication.")
+                return  # Homing offsets not set yet
+        
+        #TODO : Implement a more sophisticated control strategy.
+        # Maleen can whip the joystick around and break the arm.
         match self.next_motor:
             case 0:
-                self.motor_pub.publish(self.build_motor_command(STAGE_2_Y_MOTOR_ID, (target.stage_2_y_angle * GAIN) + self.homing_offsets["stage_2_y"], velocity, kp, kd, torque))
+                if self.pose["stage_2_y"][0] is not 0:   
+                    self.motor_pub.publish(self.build_motor_command(STAGE_2_Y_MOTOR_ID, (target.stage_2_y_angle * GAIN) + self.homing_offsets["stage_2_y"], velocity, kp, kd, torque))
             case 1:
-                self.motor_pub.publish(self.build_motor_command(STAGE_2_X_MOTOR_ID, (target.stage_2_x_angle * GAIN) + self.homing_offsets["stage_2_x"], velocity, kp, kd, torque))
+                if self.pose["stage_2_x"][0] is not 0:
+                    self.motor_pub.publish(self.build_motor_command(STAGE_2_X_MOTOR_ID, (target.stage_2_x_angle * GAIN) + self.homing_offsets["stage_2_x"], velocity, kp, kd, torque))
             case 2:
-                self.motor_pub.publish(self.build_motor_command(STAGE_1_Y_MOTOR_ID, (target.stage_1_y_angle * GAIN) + self.homing_offsets["stage_1_y"], velocity, kp, kd, torque))
+                if self.pose["stage_1_y"][0] is not 0:
+                    self.motor_pub.publish(self.build_motor_command(STAGE_1_Y_MOTOR_ID, (target.stage_1_y_angle * GAIN) + self.homing_offsets["stage_1_y"], velocity, kp, kd, torque))
             case 3:
-                self.motor_pub.publish(self.build_motor_command(STAGE_1_X_MOTOR_ID, (target.stage_1_x_angle * GAIN) + self.homing_offsets["stage_1_x"], velocity, kp, kd, torque))
+                if self.pose["stage_1_x"][0] is not 0:
+                    self.motor_pub.publish(self.build_motor_command(STAGE_1_X_MOTOR_ID, (target.stage_1_x_angle * GAIN) + self.homing_offsets["stage_1_x"], velocity, kp, kd, torque))
             
         self.next_motor = (self.next_motor + 1) % 4  # Cycle through motor IDs 1-4
         
         self.get_logger().info(f"Published MotorMotionControl commands for motor {self.next_motor}.")
         return 
-    
     
     # Helper function to build a MotorMotionControl message for a given motor ID and parameters
     def build_motor_command(self, motor_id: int, position: float, velocity: float, kp: float, kd: float, torque: float) -> MotorMotionControl:
