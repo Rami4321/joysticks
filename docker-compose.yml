@@ -1,8 +1,8 @@
-version: '3.8'
-
 services:
   ros2_jazzy_joy:
-    image: osrf/ros:jazzy-desktop #download ros jazzy
+    build: 
+      context: .
+      dockerfile: dockerfile
     container_name: carmy_controller_jazzy
     network_mode: host
     ipc: host
@@ -10,11 +10,9 @@ services:
     privileged: true
     volumes:
       - /dev/input:/dev/input #links the hardware port folder. It means: "Whatever joysticks are plugged into my real computer's USB slots, let the virtual workstation see them too."
-      - ./src:/workspace/src #links your code folder. It means: "Whatever files I create or edit inside my real computer's src folder, let the virtual workstation see them too."
-    working_dir: /workspace #start in workspace when entering docker container
+      - ./Carmy_Controller_Stack:/workspace/Carmy_Controller_Stack #links your code folder. It means: "Whatever files I create or edit inside my real computer's src folder, let the virtual workstation see them too."
     environment:
       - ROS_DOMAIN_ID=0
       - DISPLAY=${DISPLAY}
     tty: true
     stdin_open: true
-    command: ["bash", "/workspace/src/joy_entrypoint.sh"]

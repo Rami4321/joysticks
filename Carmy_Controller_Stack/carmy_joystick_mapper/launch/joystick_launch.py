@@ -40,7 +40,7 @@ def generate_launch_description():
 
     nodes.append(
         Node(
-            package='joystick_mapper',
+            package='carmy_joystick_mapper',
             executable='joystick_mapper_node',
             name='dual_joystick_mapper',
             output='screen',

@@ -1,6 +1,6 @@
 from setuptools import find_packages, setup
 
-package_name = 'joystick_mapper'
+package_name = 'carmy_joystick_mapper'
 
 setup(
     name=package_name,
@@ -25,7 +25,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'joystick_mapper_node = joystick_mapper.joystick_mapper_node:main'
+            'joystick_mapper_node = joystick_mapper_node.joystick_mapper_node:main'
         ],
     },
 )
