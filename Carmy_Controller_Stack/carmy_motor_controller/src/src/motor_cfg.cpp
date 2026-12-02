@@ -54,7 +54,17 @@ void RobStrideMotor::receive_status_frame() {
   // uint8_t device_id = (extra_data >> 0) & 0xFF;
 
   if (data.size() < 8) {
-    throw std::runtime_error("Data size too small");
+    if (communication_type == Communication_Type_ErrorFeedback) {
+      std::cerr << "[!] Motor status/error response received with short payload. "
+                << "type=0x" << std::hex << std::uppercase
+                << static_cast<int>(communication_type) << std::dec
+                << std::endl;
+      return;
+    }
+    std::cerr << "[!] Short CAN payload ignored for type 0x" << std::hex
+              << std::uppercase << static_cast<int>(communication_type)
+              << std::dec << " (size=" << data.size() << ")" << std::endl;
+    return;
   }
 
   // std::cout << "communication_type: " << static_cast<int>(communication_type)
@@ -80,7 +90,7 @@ void RobStrideMotor::receive_status_frame() {
         (ACTUATOR_OPERATION_MAPPING.at(static_cast<ActuatorType>(actuator_type))
              .torque);
     temperature_ = static_cast<float>(temperature_u16) * 0.1f;
-  } else if (communication_type == 17) {
+  } else if (communication_type == Communication_Type_GetSingleParameter) {
     params.data = uint8_t(data[4]);
     std::cout << params.data << std::endl;
     params.index = 0X7005;
@@ -133,8 +143,19 @@ void RobStrideMotor::receive_status_frame() {
           break;
         }
     }
+  } else if (communication_type == Communication_Type_ErrorFeedback) {
+    std::cerr << "[!] RobStride motor status/error response. "
+              << "type=0x" << std::hex << std::uppercase
+              << static_cast<int>(communication_type) << std::dec
+              << " first_byte=0x" << std::hex << std::uppercase
+              << static_cast<int>(data[0]) << std::dec << std::endl;
+    return;
   } else {
-    throw std::runtime_error("Invalid communication type");
+    std::cerr << "[!] Ignoring unsupported communication type 0x"
+              << std::hex << std::uppercase
+              << static_cast<int>(communication_type) << std::dec
+              << std::endl;
+    return;
   }
 }
 

@@ -8,7 +8,8 @@
         "extensions": [
         "ms-azuretools.vscode-docker",
         "github.copilot-chat",
-        "ms-vscode.cmake-tools"
+        "ms-vscode.cmake-tools",
+        "donjayamanne.python-extension-pack"
         ]
     }
   }

@@ -43,7 +43,7 @@ def generate_launch_description():
             package='carmy_joystick_mapper',
             executable='joystick_mapper_node',
             name='dual_joystick_mapper',
-            output='screen',
+            output={'stdout': 'log', 'stderr': 'screen'},
         )
     )
     
@@ -52,7 +52,7 @@ def generate_launch_description():
             package='carmy_arm_controller',
             executable='arm_controller_node',
             name='dual_arm_controller',
-            output='screen',
+            output={'stdout': 'log', 'stderr': 'screen'},
         )
     )
     

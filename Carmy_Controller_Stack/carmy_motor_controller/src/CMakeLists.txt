@@ -17,18 +17,10 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
-find_package(rosidl_default_generators REQUIRED)
-
-# Generate messages using the package name so the generated typesupport libraries
-# match ROS's expected runtime names.
-rosidl_generate_interfaces(${PROJECT_NAME}
-  "msg/MotorMotionControl.msg"
-  "msg/MotorFeedback.msg"
-  DEPENDENCIES std_msgs
-)
+find_package(carmy_msgs REQUIRED)
 
 # Create a ament index resource to make the package findable
-ament_export_dependencies(rosidl_default_runtime)
+ament_export_dependencies(rclcpp std_msgs sensor_msgs carmy_msgs)
 
 # Include directories
 include_directories(
@@ -50,11 +42,10 @@ ament_target_dependencies(${PROJECT_NAME}_lib
   rclcpp
   std_msgs
   sensor_msgs
+  carmy_msgs
 )
 
-# Motor control test executable. Keep a different target name from the generated
-# message target to avoid the CMake name collision while preserving the correct
-# ROS typesupport library naming.
+# Motor control test executable.
 add_executable(rs_motor_ros2_node
   src/main.cpp
 )
@@ -63,30 +54,11 @@ ament_target_dependencies(rs_motor_ros2_node
   rclcpp
   std_msgs
   sensor_msgs
+  carmy_msgs
 )
-
-rosidl_get_typesupport_target(cpp_typesupport_target ${PROJECT_NAME} "rosidl_typesupport_cpp")
-if(cpp_typesupport_target)
-  target_link_libraries(rs_motor_ros2_node "${cpp_typesupport_target}")
-endif()
 
 target_link_libraries(rs_motor_ros2_node
   ${PROJECT_NAME}_lib
-)
-
-# ament_target_dependencies(enable_motor
-#   rclcpp
-#   std_msgs
-#   can_msgs
-# )
-# target_link_libraries(enable_motor
-#   ${PROJECT_NAME}_lib
-# )
-
-# Install include directories
-install(
-  DIRECTORY include/
-  DESTINATION include
 )
 
 # Install targets
@@ -95,11 +67,6 @@ install(
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/${PROJECT_NAME}
-)
-
-install(
-  DIRECTORY msg
-  DESTINATION share/${PROJECT_NAME}
 )
 
 # Install launch files
